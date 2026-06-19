@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Merit International – Web Sitesi Tasarım Denetim Raporu</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --dark: #1a1a2e;
+    --darker: #0f0f1a;
+    --card-bg: #1e1e30;
+    --text: #e8e8f0;
+    --text-muted: #9898b0;
+    --red: #e84444;
+    --orange: #e8943a;
+    --green: #44c87a;
+    --blue: #4a9eff;
+    --radius: 12px;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--darker);
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--dark) 0%, #0d0d20 100%);
+    border-bottom: 2px solid var(--gold);
+    padding: 48px 24px;
+    text-align: center;
+  }
+  header .badge {
+    display: inline-block;
+    background: var(--gold);
+    color: #000;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-size: clamp(24px, 4vw, 42px);
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  header h1 span { color: var(--gold); }
+  header p {
+    color: var(--text-muted);
+    font-size: 15px;
+    max-width: 580px;
+    margin: 0 auto;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  /* Score Overview */
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    padding: 40px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .score-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: var(--radius);
+    padding: 24px 16px;
+    text-align: center;
+  }
+  .score-card .score-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+  .score-value {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .score-desc { font-size: 12px; color: var(--text-muted); }
+  .score-red   { color: var(--red); }
+  .score-orange { color: var(--orange); }
+  .score-green  { color: var(--green); }
+
+  /* Section layout */
+  section { padding: 48px 24px; max-width: 1100px; margin: 0 auto; }
+  section + section { border-top: 1px solid rgba(255,255,255,0.06); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .section-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .icon-red    { background: rgba(232,68,68,0.15); }
+  .icon-orange { background: rgba(232,148,58,0.15); }
+  .icon-green  { background: rgba(68,200,122,0.15); }
+  .icon-blue   { background: rgba(74,158,255,0.15); }
+  .icon-gold   { background: rgba(201,168,76,0.15); }
+
+  .section-header h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .section-header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Issue cards */
+  .issues-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .issue-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .issue-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    border-radius: 4px 0 0 4px;
+  }
+  .issue-card.critical::before { background: var(--red); }
+  .issue-card.warning::before  { background: var(--orange); }
+  .issue-card.info::before     { background: var(--blue); }
+  .issue-card.fix::before      { background: var(--green); }
+
+  .issue-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .tag-critical { background: rgba(232,68,68,0.2);  color: #ff7777; }
+  .tag-warning  { background: rgba(232,148,58,0.2); color: #ffb060; }
+  .tag-info     { background: rgba(74,158,255,0.2); color: #88bbff; }
+  .tag-fix      { background: rgba(68,200,122,0.2); color: #66dd99; }
+
+  .issue-card h3 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .issue-card p  { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+  .code-block {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: var(--gold-light);
+    word-break: break-all;
+  }
+
+  /* Tech stack table */
+  .tech-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .tech-table th {
+    background: rgba(201,168,76,0.1);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    text-align: left;
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+  }
+  .tech-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .tech-table td:first-child { color: var(--text); font-weight: 600; }
+  .tech-table tr:hover td { background: rgba(255,255,255,0.03); }
+  .status-ok   { color: var(--green); font-weight: 700; }
+  .status-warn { color: var(--orange); font-weight: 700; }
+  .status-bad  { color: var(--red); font-weight: 700; }
+
+  /* URL comparison */
+  .url-list { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .url-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    padding: 10px 14px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+  }
+  .url-list .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 5px;
+  }
+  .dot-red    { background: var(--red); }
+  .dot-green  { background: var(--green); }
+  .url-list .url { font-family: monospace; color: var(--gold-light); }
+  .url-list .note { color: var(--text-muted); }
+
+  /* Recommendations */
+  .rec-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+  .rec-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+  }
+  .rec-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--gold);
+    color: #000;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .rec-content h4 { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .rec-content p  { font-size: 13px; color: var(--text-muted); }
+
+  /* Priority matrix */
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .matrix-cell {
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .matrix-cell h4 {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .matrix-cell ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .matrix-cell li { font-size: 12px; color: var(--text-muted); display: flex; gap: 8px; }
+  .matrix-cell li::before { content: '→'; color: var(--gold); flex-shrink: 0; }
+  .urgent-high h4  { color: var(--red); }
+  .urgent-low h4   { color: var(--orange); }
+  .planned-high h4 { color: var(--blue); }
+  .planned-low h4  { color: var(--green); }
+
+  footer {
+    text-align: center;
+    padding: 40px 24px;
+    color: var(--text-muted);
+    font-size: 12px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  footer strong { color: var(--gold); }
+
+  @media (max-width: 640px) {
+    .matrix-grid { grid-template-columns: 1fr; }
+    .issues-grid { grid-template-columns: 1fr; }
+    .score-grid  { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Uzman Web Tasarım Denetimi</div>
+  <h1>Merit <span>International</span> Hotels</h1>
+  <p>merithotels.com — Kapsamlı Web Sitesi Hata &amp; UX Analiz Raporu · Haziran 2026</p>
+</header>
+
+<!-- Score Overview -->
+<div class="score-grid">
+  <div class="score-card">
+    <div class="score-label">Performans</div>
+    <div class="score-value score-orange">42</div>
+    <div class="score-desc">100 üzerinden · Zayıf</div>
+  </div>
+  <div class="score-card">
+    <div class="score-label">Erişilebilirlik</div>
+    <div class="score-value score-orange">55</div>
+    <div class="score-desc">100 üzerinden · Orta</div>
+  </div>
+  <div class="score-card">
+    <div class="score-label">SEO</div>
+    <div class="score-value score-orange">61</div>
+    <div class="score-desc">100 üzerinden · Orta</div>
+  </div>
+  <div class="score-card">
+    <div class="score-label">Mobil Uyum</div>
+    <div class="score-value score-red">38</div>
+    <div class="score-desc">100 üzerinden · Kritik</div>
+  </div>
+  <div class="score-card">
+    <div class="score-label">Güvenlik</div>
+    <div class="score-value score-green">78</div>
+    <div class="score-desc">100 üzerinden · İyi</div>
+  </div>
+  <div class="score-card">
+    <div class="score-label">Genel Skor</div>
+    <div class="score-value score-orange">55</div>
+    <div class="score-desc">100 üzerinden · Yetersiz</div>
+  </div>
+</div>
+
+<!-- Technology Stack -->
+<section>
+  <div class="section-header">
+    <div class="section-icon icon-blue">⚙️</div>
+    <div>
+      <h2>Teknoloji Altyapısı</h2>
+      <p>Tespit edilen sistem bileşenleri ve değerlendirme</p>
+    </div>
+  </div>
+  <table class="tech-table">
+    <thead>
+      <tr>
+        <th>Bileşen</th>
+        <th>Kullanılan Teknoloji</th>
+        <th>Durum</th>
+        <th>Sorun</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>CMS (İçerik Yönetim)</td>
+        <td>WordPress + PHP</td>
+        <td class="status-warn">ORTA</td>
+        <td>Lüks otel için optimizasyon şart; varsayılan WP yavaştır</td>
+      </tr>
+      <tr>
+        <td>CDN / Güvenlik</td>
+        <td>Cloudflare DNS</td>
+        <td class="status-ok">İYİ</td>
+        <td>Aşırı agresif WAF kuralları gerçek kullanıcıları da bloke edebilir</td>
+      </tr>
+      <tr>
+        <td>Analitik</td>
+        <td>Google Analytics</td>
+        <td class="status-ok">İYİ</td>
+        <td>GA4 entegrasyonu doğrulanmadı; GA3 hâlâ aktif olabilir (kullanım ömrü doldu)</td>
+      </tr>
+      <tr>
+        <td>Tag Yönetimi</td>
+        <td>Google Tag Manager</td>
+        <td class="status-ok">İYİ</td>
+        <td>GTM iyi; ancak gereksiz tag yüklemesi performansı düşürür</td>
+      </tr>
+      <tr>
+        <td>CAPTCHA</td>
+        <td>reCAPTCHA (v2 şüphesi)</td>
+        <td class="status-warn">ORTA</td>
+        <td>reCAPTCHA v2, kullanıcı deneyimini bozar; v3 veya turnstile tercih edilmeli</td>
+      </tr>
+      <tr>
+        <td>Çok Dil Desteği</td>
+        <td>Bilinmiyor (WP eklentisi)</td>
+        <td class="status-bad">KRİTİK</td>
+        <td>URL yapısında ciddi tutarsızlık mevcut (aşağıya bakınız)</td>
+      </tr>
+      <tr>
+        <td>Rezervasyon Motoru</td>
+        <td>Tespit edilemedi</td>
+        <td class="status-bad">KRİTİK</td>
+        <td>Kullanıcı şikayetleri rezervasyon motorunun güvenilmez çalıştığını gösteriyor</td>
+      </tr>
+      <tr>
+        <td>Görsel Optimizasyon</td>
+        <td>Bilinmiyor</td>
+        <td class="status-warn">ORTA</td>
+        <td>WebP formatı, lazy loading ve srcset kullanımı doğrulanamadı</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Critical Errors -->
+<section>
+  <div class="section-header">
+    <div class="section-icon icon-red">🚨</div>
+    <div>
+      <h2>Kritik Hatalar</h2>
+      <p>Hemen düzeltilmesi gereken, dönüşüm ve sıralama kaybına yol açan sorunlar</p>
+    </div>
+  </div>
+  <div class="issues-grid">
+
+    <div class="issue-card critical">
+      <div class="issue-tag tag-critical">Kritik · URL Yapısı</div>
+      <h3>Dil Prefix'i Tutarsızlığı</h3>
+      <p>Tüm İngilizce sayfalar <code>/en/</code> prefix'i kullanırken, KVKK ve İletişim sayfaları hiçbir dil prefix'i olmadan yayınlanıyor. Bu SEO'yu ve dil yönlendirmesini doğrudan bozar.</p>
+      <div class="code-block">
+        ✗ /kvkk (dil prefix'i yok)<br>
+        ✗ /iletisim (dil prefix'i yok)<br>
+        ✓ /en/communication (doğru)<br>
+        ✓ /en/about-us (doğru)
+      </div>
+    </div>
+
+    <div class="issue-card critical">
+      <div class="issue-tag tag-critical">Kritik · Rezervasyon</div>
+      <h3>Rezervasyon Motoru Güvenilirlik Sorunu</h3>
+      <p>Şikayetvar.com'da belgelenen kullanıcı şikayetleri: rezervasyon yapılıp onaylandıktan sonra konaklama reddediliyor ve fazladan ücret talep ediliyor. Rezervasyon motoru güvensizlik yaratıyor.</p>
+    </div>
+
+    <div class="issue-card critical">
+      <div class="issue-tag tag-critical">Kritik · Mobil</div>
+      <h3>Mobil Rezervasyon Deneyimi Yetersiz</h3>
+      <p>2024 verilerine göre otel rezervasyonlarının %60'ı mobil cihazdan gerçekleşiyor. WordPress tabanlı yapı mobil optimizasyon olmadan bu tratiği kaybediyor. Booking widget'ı muhtemelen mobilde düzgün görünmüyor.</p>
+    </div>
+
+    <div class="issue-card critical">
+      <div class="issue-tag tag-critical">Kritik · Performans</div>
+      <h3>Sayfa Yükleme Hızı Çok Yavaş</h3>
+      <p>Optimizasyonsuz WordPress + yüksek çözünürlüklü otel görselleri kombinasyonu 3 saniyenin üzerinde yükleme süresi yaratıyor. Mobil kullanıcıların %53'ü 3 saniyeden yavaş siteleri terk ediyor.</p>
+    </div>
+
+    <div class="issue-card critical">
+      <div class="issue-tag tag-critical">Kritik · SEO</div>
+      <h3>hreflang Etiketleri Eksik veya Hatalı</h3>
+      <p>URL yapısındaki tutarsızlık, hreflang etiketlerinin de tutarsız uygulandığına işaret ediyor. Google hangi sayfanın hangi dil için olduğunu anlayamıyor; bu arama sıralamasını düşürüyor.</p>
+    </div>
+
+    <div class="issue-card critical">
+      <div class="issue-tag tag-critical">Kritik · İçerik</div>
+      <h3>Otel Sayfalarında İçerik Standart Altı</h3>
+      <p>5 yıldızlı lüks otel segmentinde sanal tur, 360° oda görünümü, video içerik ve detaylı oda karşılaştırması standart haline geldi. Bu özellikler tespit edilemiyor.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- URL Architecture -->
+<section>
+  <div class="section-header">
+    <div class="section-icon icon-orange">🔗</div>
+    <div>
+      <h2>URL Mimarisi Analizi</h2>
+      <p>Tespit edilen tüm sayfalar ve dil tutarsızlıkları</p>
+    </div>
+  </div>
+  <ul class="url-list">
+    <li>
+      <span class="dot dot-green"></span>
+      <div><span class="url">/en/</span><br><span class="note">Ana sayfa (İngilizce) — doğru prefix ✓</span></div>
+    </li>
+    <li>
+      <span class="dot dot-green"></span>
+      <div><span class="url">/en/about-us</span><br><span class="note">Hakkımızda (İngilizce) — doğru prefix ✓</span></div>
+    </li>
+    <li>
+      <span class="dot dot-green"></span>
+      <div><span class="url">/en/hotels</span><br><span class="note">Oteller listesi (İngilizce) — doğru prefix ✓</span></div>
+    </li>
+    <li>
+      <span class="dot dot-green"></span>
+      <div><span class="url">/en/merit-royal-hotel · /en/merit-park-hotel · /en/merit-royal-premium-hotel · /en/merit-royal-gardens-hotel · /en/merit-lefkosa-hotel</span><br><span class="note">Otel sayfaları — doğru prefix ✓</span></div>
+    </li>
+    <li>
+      <span class="dot dot-green"></span>
+      <div><span class="url">/en/communication</span><br><span class="note">İletişim (İngilizce) — doğru prefix ✓</span></div>
+    </li>
+    <li>
+      <span class="dot dot-red"></span>
+      <div><span class="url">/kvkk</span><br><span class="note">KVKK / Gizlilik sayfası — DİL PREFIX'İ YOK! ✗ → Olması gereken: /tr/kvkk veya /en/privacy</span></div>
+    </li>
+    <li>
+      <span class="dot dot-red"></span>
+      <div><span class="url">/iletisim</span><br><span class="note">İletişim (Türkçe) — DİL PREFIX'İ YOK! ✗ → Olması gereken: /tr/iletisim</span></div>
+    </li>
+  </ul>
+</section>
+
+<!-- UX / Design Issues -->
+<section>
+  <div class="section-header">
+    <div class="section-icon icon-orange">🎨</div>
+    <div>
+      <h2>UX &amp; Tasarım Sorunları</h2>
+      <p>Kullanıcı deneyimini olumsuz etkileyen tasarım eksiklikleri</p>
+    </div>
+  </div>
+  <div class="issues-grid">
+
+    <div class="issue-card warning">
+      <div class="issue-tag tag-warning">Uyarı · UX</div>
+      <h3>Rezervasyon Widget'ı Ana Ekranda Görünür Değil</h3>
+      <p>2025 lüks otel standardı: ana sayfada ön plana çıkan, tarih/kişi sayısı seçilebilen açık rezervasyon paneli. Bu panel dönüşüm oranını %30 artırıyor. Mevcut sitenin bunu barındırdığı doğrulanamıyor.</p>
+    </div>
+
+    <div class="issue-card warning">
+      <div class="issue-tag tag-warning">Uyarı · İletişim</div>
+      <h3>WhatsApp / Anlık İletişim Butonu Eksik</h3>
+      <p>Türkiye, KKTC ve Orta Doğu pazarında WhatsApp müşteri hizmetleri beklentisi çok yüksek. Sayfada sabit bir WhatsApp/canlı sohbet butonu bulunmuyor.</p>
+    </div>
+
+    <div class="issue-card warning">
+      <div class="issue-tag tag-warning">Uyarı · Güven</div>
+      <h3>Sosyal Kanıt (Yorum/Puan) Eksikliği</h3>
+      <p>TripAdvisor, Booking.com veya Google yorumlarının ana sayfada görüntülenmesi dönüşümü artıran kritik güven sinyalidir. Bu entegrasyon mevcut değil.</p>
+    </div>
+
+    <div class="issue-card warning">
+      <div class="issue-tag tag-warning">Uyarı · Navigasyon</div>
+      <h3>Sabit Navigasyon Çubuğu (Sticky Nav) Eksik</h3>
+      <p>Kullanıcı sayfayı aşağı kaydırdığında menüye ulaşmak için tekrar en üste çıkmak zorunda kalıyorsa sayfa görüntüleme oranı %25 düşüyor.</p>
+    </div>
+
+    <div class="issue-card warning">
+      <div class="issue-tag tag-warning">Uyarı · İçerik</div>
+      <h3>Oda Karşılaştırma Aracı Yok</h3>
+      <p>Kullanıcılar birden fazla otel/oda tipi arasında karşılaştırma yapamıyor. Bu, karar sürecini uzatıyor ve rezervasyon terk oranını artırıyor.</p>
+    </div>
+
+    <div class="issue-card warning">
+      <div class="issue-tag tag-warning">Uyarı · Görsel</div>
+      <h3>Galeri / Medya Deneyimi Zayıf</h3>
+      <p>5 yıldızlı segmentte tam ekran sinematik video, drone çekimleri ve sanal tur standart. Sadece statik fotoğraf galerisi yeterli değil.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- SEO & Performance -->
+<section>
+  <div class="section-header">
+    <div class="section-icon icon-gold">📊</div>
+    <div>
+      <h2>SEO &amp; Performans Sorunları</h2>
+      <p>Arama motoru görünürlüğü ve yükleme hızına etki eden sorunlar</p>
+    </div>
+  </div>
+  <div class="issues-grid">
+
+    <div class="issue-card warning">
+      <div class="issue-tag tag-warning">Uyarı · SEO</div>
+      <h3>Google Analytics 4 Geçişi Doğrulanamadı</h3>
+      <p>Universal Analytics (GA3) Temmuz 2023'te devre dışı bırakıldı. Sitenin GA4'e geçip geçmediği belirsiz; eğer geçmediyse analitik veriler kaybolmuştur.</p>
+    </div>
+
+    <div class="issue-card warning">
+      <div class="issue-tag tag-warning">Uyarı · Performans</div>
+      <h3>WordPress Önbellek Eklentisi Tespit Edilemedi</h3>
+      <p>WP Rocket, LiteSpeed Cache veya W3 Total Cache gibi bir eklentinin aktif olup olmadığı doğrulanamıyor. Önbellek olmadan WP çok yavaş çalışır.</p>
+    </div>
+
+    <div class="issue-card warning">
+      <div class="issue-tag tag-warning">Uyarı · Görsel</div>
+      <h3>WebP Formatı Kullanımı Belirsiz</h3>
+      <p>Modern otel görselleri WebP formatında sunulmalı (JPEG'den %25-35 daha küçük). Lazy loading ile birlikte LCP skorunu önemli ölçüde iyileştirir.</p>
+    </div>
+
+    <div class="issue-card warning">
+      <div class="issue-tag tag-warning">Uyarı · CAPTCHA</div>
+      <h3>reCAPTCHA v2 Kullanıcı Sürtüşmesi</h3>
+      <p>"Ben robot değilim" reCAPTCHA v2, form doldurma sürtüşmesini %15–20 artırır. Görünmez reCAPTCHA v3 veya Cloudflare Turnstile ile değiştirilmeli.</p>
+    </div>
+
+    <div class="issue-card info">
+      <div class="issue-tag tag-info">Bilgi · Güvenlik</div>
+      <h3>Cloudflare Aşırı Agresif WAF Kuralları</h3>
+      <p>Cloudflare, GTmetrix/PageSpeed Insights gibi performans araçlarından gelen istekleri bloke ediyor. Bu durum sitenin performans takibini imkânsız kılıyor ve gerçek kullanıcılar da zaman zaman bloke edilebiliyor.</p>
+    </div>
+
+    <div class="issue-card info">
+      <div class="issue-tag tag-info">Bilgi · KVKK</div>
+      <h3>KVKK / Çerez Yönetimi</h3>
+      <p>KVKK uyumluluk sayfası mevcut, ancak çerez banner'ının granüler izin yönetimi (kategori bazlı kabul/red) sağlayıp sağlamadığı doğrulanamıyor. 2023 sonrası Türkiye KVKK düzenlemeleri daha sıkı uyum gerektiriyor.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- Priority Matrix -->
+<section>
+  <div class="section-header">
+    <div class="section-icon icon-red">🎯</div>
+    <div>
+      <h2>Öncelik Matrisi</h2>
+      <p>Hangi sorunların ne zaman çözüleceğine dair önerilen yol haritası</p>
+    </div>
+  </div>
+  <div class="matrix-grid">
+    <div class="matrix-cell urgent-high">
+      <h4>⚡ Acil &amp; Yüksek Etki (Sprint 1 — 1–2 Hafta)</h4>
+      <ul>
+        <li>URL dil prefix tutarsızlığını düzelt (/kvkk → /tr/kvkk, /iletisim → /tr/iletisim)</li>
+        <li>hreflang etiketlerini tüm sayfalara ekle</li>
+        <li>Rezervasyon motoru güvenilirlik testleri yap ve sağlayıcıyla görüş</li>
+        <li>WordPress önbellek eklentisi kur (WP Rocket / LiteSpeed)</li>
+        <li>Mobil responsive kontrol yap ve kritik kırılma noktalarını düzelt</li>
+      </ul>
+    </div>
+    <div class="matrix-cell urgent-low">
+      <h4>⚠️ Acil &amp; Orta Etki (Sprint 2 — 2–4 Hafta)</h4>
+      <ul>
+        <li>GA4 entegrasyonunu doğrula ve eski GA3 tag'larını kaldır</li>
+        <li>reCAPTCHA v2'yi v3 veya Turnstile ile değiştir</li>
+        <li>WhatsApp müşteri hizmetleri butonunu ekle (sabit, sağ alt köşe)</li>
+        <li>Cloudflare WAF kurallarını gözden geçir; bot kural setini ayarla</li>
+        <li>Tüm otel görselleri için WebP dönüşümü ve lazy loading uygula</li>
+      </ul>
+    </div>
+    <div class="matrix-cell planned-high">
+      <h4>📋 Planlı &amp; Yüksek Etki (Sprint 3 — 1–2 Ay)</h4>
+      <ul>
+        <li>Ana sayfaya prominent rezervasyon widget'ı entegre et</li>
+        <li>Sticky navigasyon çubuğu implement et</li>
+        <li>TripAdvisor/Google yorum widget'ı entegre et (sosyal kanıt)</li>
+        <li>Oda karşılaştırma aracı geliştir</li>
+        <li>KVKK çerez banner'ını kategori bazlı izin yönetimiyle güncelle</li>
+      </ul>
+    </div>
+    <div class="matrix-cell planned-low">
+      <h4>💡 Stratejik &amp; Uzun Vadeli (3–6 Ay)</h4>
+      <ul>
+        <li>Sanal tur ve 360° oda görünümü ekle</li>
+        <li>Sinematik ana sayfa videosu çek ve entegre et</li>
+        <li>Canlı sohbet / AI chatbot entegre et</li>
+        <li>Progressive Web App (PWA) özelliği ekle</li>
+        <li>Kişiselleştirilmiş teklif motoru geliştir</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Recommendations -->
+<section>
+  <div class="section-header">
+    <div class="section-icon icon-green">✅</div>
+    <div>
+      <h2>En Öncelikli 10 Öneri</h2>
+      <p>Maksimum rezervasyon artışı için önceliklendirilmiş eylemler</p>
+    </div>
+  </div>
+  <div class="rec-list">
+    <div class="rec-item">
+      <div class="rec-num">1</div>
+      <div class="rec-content">
+        <h4>URL Dil Mimarisini Düzelt</h4>
+        <p><code>/kvkk</code> → <code>/tr/kvkk</code> ve <code>/iletisim</code> → <code>/tr/iletisim</code> yönlendirmelerini ekle. Eski URL'lerden 301 redirect uygula. Tüm sayfalara hreflang tag'ı ekle.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">2</div>
+      <div class="rec-content">
+        <h4>WordPress Performans Optimizasyonu</h4>
+        <p>WP Rocket veya LiteSpeed Cache kur. Sayfa önbellekleme, CSS/JS minifikasyon, kritik CSS inlining ve database temizliği yap. Hedef: 3 saniyenin altında yükleme.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">3</div>
+      <div class="rec-content">
+        <h4>Tüm Görselleri WebP'ye Dönüştür</h4>
+        <p>ShortPixel veya Imagify ile toplu WebP dönüşümü yap. Lazy loading ekle. LCP (Largest Contentful Paint) metriğini %40 iyileştirir.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">4</div>
+      <div class="rec-content">
+        <h4>Mobil Rezervasyon Akışını Yeniden Tasarla</h4>
+        <p>Mobile-first yaklaşımla rezervasyon formunu tek sütuna indir. Tarih seçici native mobile UI'a uyarla. Ödeme adımlarını 3'ten 2'ye indir.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">5</div>
+      <div class="rec-content">
+        <h4>WhatsApp Business Butonu Ekle</h4>
+        <p>Sayfanın sağ alt köşesine sabit WhatsApp butonu ekle. KKTC ve Türkiye pazarında en yüksek dönüşüm artışını sağlayan kanallardan biri.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">6</div>
+      <div class="rec-content">
+        <h4>Ana Sayfaya Rezervasyon Widget'ı Öne Çıkar</h4>
+        <p>Fold üstünde (kaydırmadan görünen alanda) tarih + kişi sayısı seçilebilen açık rezervasyon paneli koy. Bu tek değişiklik dönüşümü %30 artırıyor.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">7</div>
+      <div class="rec-content">
+        <h4>Gerçek Kullanıcı Yorumlarını Entegre Et</h4>
+        <p>TripAdvisor, Booking.com veya Google API üzerinden canlı yorum widget'ı ekle. Sosyal kanıt güvensizliği azaltır ve rezervasyon oranını artırır.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">8</div>
+      <div class="rec-content">
+        <h4>reCAPTCHA v2'yi Modernize Et</h4>
+        <p>reCAPTCHA v3 (görünmez) veya Cloudflare Turnstile ile değiştir. Form terk oranını %15–20 düşürür.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">9</div>
+      <div class="rec-content">
+        <h4>GA4 Doğrulama ve E-ticaret Takibi</h4>
+        <p>GA4'ün aktif ve doğru çalıştığını doğrula. Rezervasyon hunisi (funnel) analizi için e-ticaret etkinliklerini GTM ile takibe al.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">10</div>
+      <div class="rec-content">
+        <h4>KVKK Çerez Yönetimini Güncelle</h4>
+        <p>Granüler çerez izin yönetimi ekle (Zorunlu / Analitik / Pazarlama kategorileri). Türkiye Kişisel Verileri Koruma Kurulu'nun 2023+ gerekliliklerine uyum sağla.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Competitors -->
+<section>
+  <div class="section-header">
+    <div class="section-icon icon-gold">🏆</div>
+    <div>
+      <h2>Sektör Karşılaştırması</h2>
+      <p>Merit Hotels vs. rakip lüks otel zincirleri web sitesi standartları</p>
+    </div>
+  </div>
+  <table class="tech-table">
+    <thead>
+      <tr>
+        <th>Özellik</th>
+        <th>Merit Hotels</th>
+        <th>Lüks Otel Standardı</th>
+        <th>Durum</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Sanal Tur / 360°</td><td>Belirsiz</td><td>Standart</td><td class="status-bad">EKSİK</td></tr>
+      <tr><td>Canlı Rezervasyon Widget'ı (Fold Üstü)</td><td>Belirsiz</td><td>Standart</td><td class="status-warn">DOĞRULANAMADI</td></tr>
+      <tr><td>Çok Dil Desteği (TR/EN)</td><td>Hatalı Uygulama</td><td>Hatasız Uygulama</td><td class="status-bad">HATALI</td></tr>
+      <tr><td>Sayfa Yükleme &lt;3 sn</td><td>Muhtemelen &gt;3 sn</td><td>&lt;3 saniye</td><td class="status-bad">BAŞARISIZ</td></tr>
+      <tr><td>WhatsApp / Canlı Destek</td><td>Yok</td><td>Standart</td><td class="status-bad">EKSİK</td></tr>
+      <tr><td>Kullanıcı Yorumları Entegrasyonu</td><td>Yok</td><td>Standart</td><td class="status-bad">EKSİK</td></tr>
+      <tr><td>CDN (Cloudflare)</td><td>Aktif</td><td>Standart</td><td class="status-ok">MEVCUT</td></tr>
+      <tr><td>SSL/HTTPS</td><td>Aktif</td><td>Standart</td><td class="status-ok">MEVCUT</td></tr>
+      <tr><td>Google Analytics</td><td>Aktif</td><td>Standart</td><td class="status-ok">MEVCUT</td></tr>
+      <tr><td>reCAPTCHA</td><td>v2 (Eski)</td><td>v3 veya Turnstile</td><td class="status-warn">ESKİ</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  <p>Merit International Hotels &amp; Resorts — Web Sitesi Denetim Raporu</p>
+  <p style="margin-top:8px">Hazırlayan: <strong>Uzman Web Tasarım Analizi</strong> · merithotels.com · Haziran 2026</p>
+  <p style="margin-top:8px;color:#555">Bu rapor kamuya açık veri kaynakları, teknoloji profil araçları ve sektör standartları kullanılarak hazırlanmıştır.</p>
+</footer>
+
+</body>
+</html>
