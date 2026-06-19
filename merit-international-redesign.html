@@ -803,11 +803,11 @@ footer {
   </ul>
   <!-- FIX #1: consistent language switching -->
   <div class="nav-lang">
-    <button class="active" onclick="switchLang('en')">EN</button>
-    <button onclick="switchLang('tr')">TR</button>
+    <button class="active" data-lang="en" aria-label="Switch to English" aria-pressed="true">EN</button>
+    <button data-lang="tr" aria-label="Türkçeye geç" aria-pressed="false">TR</button>
   </div>
-  <button class="nav-book-btn" onclick="document.getElementById('checkin').focus()">Book Now</button>
-  <div class="hamburger" onclick="toggleMobileMenu()">
+  <button class="nav-book-btn" data-action="focus-checkin" aria-label="Open booking form">Book Now</button>
+  <div class="hamburger" data-action="toggle-menu" role="button" aria-label="Toggle navigation menu" aria-expanded="false" tabindex="0">
     <span></span><span></span><span></span>
   </div>
 </nav>
@@ -858,7 +858,7 @@ footer {
           <option>3+ Adults</option>
         </select>
       </div>
-      <button class="bw-submit">Check Availability</button>
+      <button class="bw-submit" type="submit" aria-label="Search available rooms">Check Availability</button>
     </div>
   </div>
 </section>
@@ -1161,9 +1161,9 @@ footer {
     <div class="section-label">Stay Connected</div>
     <h2 class="section-title">Exclusive Offers &amp; <strong>Updates</strong></h2>
     <p class="section-desc" style="margin:0 auto">Subscribe for priority access to special rates, seasonal packages, and exclusive events.</p>
-    <form class="newsletter-form" onsubmit="handleNewsletter(event)">
-      <input type="email" placeholder="Your email address" required />
-      <button type="submit">Subscribe</button>
+    <form class="newsletter-form" id="newsletterForm" method="post" action="/en/newsletter/subscribe" novalidate>
+      <input type="email" id="newsletterEmail" name="email" placeholder="Your email address" autocomplete="email" required aria-label="Email address for newsletter" />
+      <button type="submit" aria-label="Subscribe to newsletter">Subscribe</button>
     </form>
   </div>
 </section>
@@ -1246,18 +1246,39 @@ footer {
       </div>
     </div>
     <div class="cookie-actions">
-      <button class="cookie-btn cookie-btn-sel" onclick="acceptSelected()">Save Preferences</button>
-      <button class="cookie-btn cookie-btn-all" onclick="acceptAll()">Accept All</button>
+      <button class="cookie-btn cookie-btn-sel" data-action="accept-selected" aria-label="Save selected cookie preferences">Save Preferences</button>
+      <button class="cookie-btn cookie-btn-all" data-action="accept-all" aria-label="Accept all cookies">Accept All</button>
     </div>
   </div>
 </div>
 
 <script>
 /* ── Sticky Nav ────────────────────────────────────────── */
+/* ── Sticky Nav ────────────────────────────────────────── */
 const nav = document.getElementById('mainNav');
 window.addEventListener('scroll', () => {
   nav.classList.toggle('scrolled', window.scrollY > 40);
 }, { passive: true });
+
+/* ── Event delegation: replaces all inline onclick ─────── */
+document.addEventListener('click', (e) => {
+  const action = e.target.closest('[data-action]')?.dataset.action;
+  const lang   = e.target.closest('[data-lang]')?.dataset.lang;
+
+  if (lang) { switchLang(lang, e.target); return; }
+
+  if (action === 'focus-checkin') {
+    document.getElementById('checkin')?.focus();
+  } else if (action === 'toggle-menu') {
+    toggleMobileMenu(e.target.closest('[data-action]'));
+  } else if (action === 'accept-all') {
+    document.getElementById('cookieAnalytics').checked = true;
+    document.getElementById('cookieMarketing').checked = true;
+    saveConsent();
+  } else if (action === 'accept-selected') {
+    saveConsent();
+  }
+});
 
 /* ── Cookie Banner ─────────────────────────────────────── */
 (function () {
@@ -1268,12 +1289,6 @@ window.addEventListener('scroll', () => {
   }
 })();
 
-function acceptAll() {
-  document.getElementById('cookieAnalytics').checked = true;
-  document.getElementById('cookieMarketing').checked = true;
-  saveConsent();
-}
-function acceptSelected() { saveConsent(); }
 function saveConsent() {
   const prefs = {
     analytics: document.getElementById('cookieAnalytics').checked,
@@ -1282,36 +1297,52 @@ function saveConsent() {
   };
   localStorage.setItem('cookieConsent', JSON.stringify(prefs));
   document.getElementById('cookieBanner').classList.remove('visible');
-  // In production: conditionally load GA4 / marketing pixels here
   if (prefs.analytics) {
-    console.log('[Cookie] Analytics accepted — load GA4');
+    loadGA4();
+  }
+  if (prefs.marketing) {
+    loadMarketingPixels();
   }
 }
 
-/* ── Language Switcher — FIX #1 ────────────────────────── */
-function switchLang(lang) {
-  // Correct URL prefix routing: /en/ ↔ /tr/
-  const path = window.location.pathname;
-  const newPath = path.replace(/^\/(en|tr)\//, `/${lang}/`);
-  // In production: window.location.href = newPath;
-  console.log(`[Lang] Switching to /${lang}/ → ${newPath}`);
-  document.querySelectorAll('.nav-lang button').forEach(b => {
-    b.classList.toggle('active', b.textContent === lang.toUpperCase());
+function loadGA4() {
+  const s = document.createElement('script');
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX';
+  s.async = true;
+  document.head.appendChild(s);
+}
+
+function loadMarketingPixels() {
+  /* Load Meta Pixel, Google Ads, etc. here */
+}
+
+/* ── Language Switcher ──────────────────────────────────── */
+function switchLang(lang, btn) {
+  const path    = window.location.pathname;
+  const newPath = path.replace(/^\/(en|tr)(\/|$)/, `/${lang}$2`);
+  window.location.href = newPath;
+  document.querySelectorAll('[data-lang]').forEach(b => {
+    const isActive = b.dataset.lang === lang;
+    b.classList.toggle('active', isActive);
+    b.setAttribute('aria-pressed', String(isActive));
   });
 }
 
 /* ── Mobile Menu ───────────────────────────────────────── */
-function toggleMobileMenu() {
-  const links = document.querySelector('.nav-links');
-  links.style.display = links.style.display === 'flex' ? 'none' : 'flex';
+function toggleMobileMenu(trigger) {
+  const links    = document.querySelector('.nav-links');
+  const isOpen   = links.style.display === 'flex';
+  links.style.display       = isOpen ? 'none' : 'flex';
   links.style.flexDirection = 'column';
-  links.style.position = 'fixed';
-  links.style.top = '80px';
-  links.style.left = '0'; links.style.right = '0';
-  links.style.background = 'rgba(10,10,20,0.97)';
-  links.style.padding = '20px';
-  links.style.gap = '20px';
-  links.style.backdropFilter = 'blur(20px)';
+  links.style.position      = 'fixed';
+  links.style.top           = '80px';
+  links.style.left          = '0';
+  links.style.right         = '0';
+  links.style.background    = 'rgba(10,10,20,0.97)';
+  links.style.padding       = '20px';
+  links.style.gap           = '20px';
+  links.style.backdropFilter= 'blur(20px)';
+  if (trigger) trigger.setAttribute('aria-expanded', String(!isOpen));
 }
 
 /* ── Booking dates: auto-fill tomorrow / 3 days ────────── */
@@ -1334,13 +1365,15 @@ function toggleMobileMenu() {
 })();
 
 /* ── Newsletter ─────────────────────────────────────────── */
-function handleNewsletter(e) {
+document.getElementById('newsletterForm')?.addEventListener('submit', (e) => {
   e.preventDefault();
-  const btn = e.target.querySelector('button');
+  const input = document.getElementById('newsletterEmail');
+  if (!input.validity.valid) { input.reportValidity(); return; }
+  const btn = e.target.querySelector('button[type="submit"]');
   btn.textContent = '✓ Subscribed!';
   btn.style.background = '#44c87a';
   btn.disabled = true;
-}
+});
 </script>
 
 </body>
